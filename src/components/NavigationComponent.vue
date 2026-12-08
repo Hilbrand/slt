@@ -100,8 +100,9 @@ onMounted(() => {
 .nav .theme:checked:before {
   content: '\263D';
 }
-.nav .theme:hover {
-  background-color: var(--color-button-hover);
+
+.nav a:hover, .nav .theme:hover {
+  background: linear-gradient(to bottom, var(--color-button-hover), var(--color-button-hover-2));
   border-radius: 3px;
 }
 
@@ -131,8 +132,6 @@ onMounted(() => {
 }
 
 .nav a:hover {
-  background-color: var(--color-button-hover);
-  border-radius: 3px;
   text-decoration: underline;
   cursor: pointer;
 }

@@ -4,10 +4,9 @@ import type { FeatureLike } from "ol/Feature";
 import Fill from "ol/style/Fill";
 import Stroke from "ol/style/Stroke";
 import Style from "ol/style/Style";
-
-export const kleur_onbekend = "#f0e442";
-const kleur_ja = "#009e73";
-const kleur_nee = "#cc79a7";
+export const kleur_onbekend = "#ed3";
+const kleur_ja = "#595";
+const kleur_nee = "#e11";
 const kleur_geen_gegevens = "#7774";
 const kleur_geen_verkiezing = "#fff";
 

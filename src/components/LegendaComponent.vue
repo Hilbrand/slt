@@ -3,28 +3,27 @@ import type { LegendaTextType } from "@/ts/types";
 
 const props = defineProps<{
   legendaText: LegendaTextType;
+  direction?: string;
 }>();
 </script>
 
 <template>
   <h3 v-if="props.legendaText.titel">Legenda</h3>
-  <div class="legenda">
+  <div class="legenda" :style="'flex-direction:' + (props.direction || 'row')">
     <div class="legenda-row">
       <div
-        class="legenda-block"
-        style="background-color: var(--color-ja-2)"
+        class="legenda-block yes"
         aria-hidden="true"></div>
       <div class="legenda-text">{{ props.legendaText.ja }}</div>
     </div>
     <div class="legenda-row">
       <div
-        class="legenda-block"
-        style="background-color: var(--color-onbekend-2)"
+        class="legenda-block unknown"
         aria-hidden="true"></div>
       <div class="legenda-text">{{ props.legendaText.onbekend }}</div>
     </div>
     <div class="legenda-row">
-      <div class="legenda-block" style="background-color: var(--color-nee-2)" aria-hidden="true"></div>
+      <div class="legenda-block no" aria-hidden="true"></div>
       <div class="legenda-text">{{ props.legendaText.nee }}</div>
     </div>
     <div v-if="props.legendaText.geenGegevens !== ''"

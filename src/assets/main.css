@@ -5,14 +5,14 @@
   --color-achtergrond: light-dark(#fff, #222);
   --color-tekst: light-dark(#333, #ccc);
 
-  --color-ja-1: light-dark(#00aa73, #00aa7388);
-  --color-ja-2: light-dark(#009e73, #009e7388);
+  --color-ja-1: light-dark(#5e8, #2b5);
+  --color-ja-2: light-dark(#595, #272);
   --color-tekst-ja: white;
-  --color-onbekend-1: light-dark(#f0e04f, #f0e44299);
-  --color-onbekend-2: light-dark(#f0e442, #f0e442aa);
+  --color-onbekend-1: light-dark(#ef9, #cc8);
+  --color-onbekend-2: light-dark(#ed3, #cb2);
   --color-tekst-onbekend: light-dark(#333, #222);
-  --color-nee-1: light-dark(#e079a7, #cc79a7bb);
-  --color-nee-2: light-dark(#cc79a7, #cc79a788);
+  --color-nee-1: light-dark(#e69, #a36);
+  --color-nee-2: light-dark(#e11, #a00);
   --color-tekst-nee: white;
   --color-geen-gegevens: #eee5;
   --color-tekst-geen-gegevens: #333;
@@ -26,6 +26,7 @@
   --color-button-tekst: light-dark(#555, #e9e9ed);
   --color-button-border: var(--color-button-tekst);
   --color-button-hover: light-dark(#ddd, #888);
+  --color-button-hover-2: light-dark(#ccc, #555);
   --color-button-geselecteerd: light-dark(#bbb, #333);
 
   --color-legenda-border-bottom:#333;
@@ -105,30 +106,28 @@ select {
   width: 100%;
   display: flex;
   justify-content: flex-start;
-  margin-bottom: 0.5rem;
+  margin: 0.25rem 0;
+  padding: 0;
 }
 
 @media (max-width: 756px) {
   .grid td:first-child {
     width: 50%;
   }
-  .row {
-    margin-bottom: 1rem;
-  }
 }
 
 .yes {
-  background: linear-gradient(90deg, var(--color-ja-1), var(--color-ja-2));
+  background: linear-gradient(to bottom, var(--color-ja-1), var(--color-ja-2));
   color: var(--color-tekst-ja);
 }
 
 .unknown {
-  background: linear-gradient(90deg, var(--color-onbekend-1), var(--color-onbekend-2));
+  background: linear-gradient(to bottom, var(--color-onbekend-1), var(--color-onbekend-2));
   color: var(--color-tekst-onbekend);
 }
 
 .no {
-  background: linear-gradient(90deg, var(--color-nee-1), var(--color-nee-2));
+  background: linear-gradient(to bottom, var(--color-nee-1), var(--color-nee-2));
   color: var(--color-tekst-nee);
 }
 
@@ -200,7 +199,7 @@ th:first-child, td:first-child {
   text-align: left;
 }
 
-.grid tr:nth-child(odd) {
+.grid tr:nth-child(odd) td:first-child {
   background-color: var(--color-table-alternate);
 }
 

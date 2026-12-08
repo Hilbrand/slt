@@ -219,6 +219,7 @@ const legendaText = {
           class="slider"
           @change="handleSlider" />
       </div>
+      <Legenda class="legenda" :legendaText="legendaText" direction="column"/>
     </div>
     <div id="map">
       <div id="hover">
@@ -241,7 +242,6 @@ const legendaText = {
       </div>
       <div class="kaart-hint" v-if="!grootScherm">Gebruik 2 vingers om de kaart te verplaatsen.</div>
     </div>
-    <Legenda :legendaText="legendaText" />
   </div>
 </template>
 
@@ -261,6 +261,9 @@ const legendaText = {
   width: 100%;
 }
 
+.legenda {
+  align-self: flex-end;
+}
 .mapContent {
   display: grid;
   grid-template-columns: 20em 1fr;
@@ -274,7 +277,7 @@ const legendaText = {
 
 #map {
   position: relative;
-  height: calc(100dvh - 72px);
+  height: calc(100dvh - 260px);
   margin: 0;
   padding: 0;
 }
