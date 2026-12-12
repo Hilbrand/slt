@@ -1,14 +1,16 @@
 import { type Ref } from "vue";
-import { GEEN_VERKIEZING, type GemeenteDataType, type ToegankelijkhedenID } from "@/ts/types";
+import { GEEN_VERKIEZING, GEMEENTEN_GEOMETRY, type GemeenteDataType, type ToegankelijkhedenID, type VerkiezingID } from "@/ts/types";
 import type { FeatureLike } from "ol/Feature";
 import Fill from "ol/style/Fill";
 import Stroke from "ol/style/Stroke";
 import Style from "ol/style/Style";
+
 export const kleur_onbekend = "#ed3";
 const kleur_ja = "#595";
 const kleur_nee = "#e11";
 const kleur_geen_gegevens = "#7774";
 const kleur_geen_verkiezing = "#fff";
+const verberg_geometry = new Style();
 
 export function isBovenPercentage(data: GemeenteDataType, gem: string, tg: ToegankelijkhedenID | undefined, percentage: number) {
   if (!data || !gem || !tg) {
@@ -16,17 +18,23 @@ export function isBovenPercentage(data: GemeenteDataType, gem: string, tg: Toega
   }
   const tgData = data[gem] && data[gem][2] && data[gem][2][tg];
   const amount = tgData?.j || 0;
-  const totaal = data[gem] && data[gem][1] ? data[gem][1] : 1;
+  const totaal = data[gem] && typeof data[gem][1] === 'number' ? data[gem][1] : 1;
   const bovenPercentage = Math.ceil((amount * 100) / totaal) >= percentage;
   return { totaal: totaal, bovenPercentage: bovenPercentage };
 }
 
 export function createGemeenteStyleFunction(
   data: Ref<GemeenteDataType>,
+  verkiezing: Ref<VerkiezingID>,
   tg: Ref<ToegankelijkhedenID>,
   percentage: Ref<number>,
 ) {
   return (feature: FeatureLike, _resolution: number): Style => {
+    const geo = feature.get("g");
+
+    if (geo && GEMEENTEN_GEOMETRY[verkiezing.value] != geo) {
+      return verberg_geometry;
+    }
     const gem = feature.get("c");
     const { totaal, bovenPercentage } = isBovenPercentage(data.value, gem, tg.value, percentage.value);
     let kleur: string;
@@ -34,7 +42,6 @@ export function createGemeenteStyleFunction(
     if (bovenPercentage) {
       kleur = kleur_ja;
     } else if (data.value[gem]) {
-      // @ts-expect-error Bij gemeenten waar geen verkiezingen wordt gehouden staat in kolom 1 de waarde 'geen verkiezing' ipv een getal
       if (data.value[gem][1] === GEEN_VERKIEZING) {
         kleur = kleur_geen_verkiezing;
       } else {

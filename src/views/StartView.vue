@@ -42,18 +42,19 @@ const atLeastOneToegankelijkheid = {
 } as LegendaTextType;
 </script>
 
-<template v-if="nationaal !== undefined">
+<template>
+<template v-if="nationaal[0].length > 0">
   <h3>Toegankelijkheid van alle stembureaus</h3>
   <Download
     :bestandsnaam="`${props.informatie.verkiezing}_alle_stemlokalen`"
     :hoofdregel="hoofdRegelToegankelijkheidCsv"
-    :regelData="() => maakToegankelijkhedenData(nationaal[2])" />
+    :regelData="() => maakToegankelijkhedenData(nationaal?.[2]??{})" />
   <div v-if="!grafiek"
     class="totaal-tekst">Aantal stemlokalen: {{ nationaal[1] }}</div>
   <ToegankelijkheidsTable
-    :totaal="nationaal[1]"
+    :totaal="typeof nationaal[1] === 'number' ? nationaal[1] : 0"
     groep="stemlokalen"
-    :toegankelijkheden="nationaal[2]"
+    :toegankelijkheden="nationaal?.[2]??{}"
     :visualisatie="props.informatie.visualisatie">
     <tr v-if="grafiek">
       <td>Aantal Stemlokalen</td>
@@ -70,13 +71,13 @@ const atLeastOneToegankelijkheid = {
   <Download
     :bestandsnaam="`${props.informatie.verkiezing}_tenminste_1`"
     :hoofdregel="hoofdRegelToegankelijkheidCsv"
-    :regelData="() => maakToegankelijkhedenData(atLeastOne[2])" />
+    :regelData="() => maakToegankelijkhedenData(atLeastOne?.[2]??{})" />
   <div v-if="!grafiek"
     class="totaal-tekst">Aantal gemeenten: {{ atLeastOne[1] }}</div>
   <ToegankelijkheidsTable
-    :totaal="atLeastOne[1]"
+    :totaal="typeof atLeastOne[1] === 'number' ? atLeastOne[1] : 0"
     groep="gemeenten"
-    :toegankelijkheden="atLeastOne[2]"
+    :toegankelijkheden="atLeastOne?.[2]??{}"
     :visualisatie="props.informatie.visualisatie">
     <tr v-if="grafiek">
       <td>Aantal Gemeenten</td>
@@ -90,7 +91,8 @@ const atLeastOneToegankelijkheid = {
     <Legenda :legendaText="atLeastOneToegankelijkheid" />
   </div>
 </template>
-
+<div v-else class="no-data">Er is zijn nog geen gegevens bekend.</div>
+</template>
 <style scoped>
 h3 {
   text-align: center;

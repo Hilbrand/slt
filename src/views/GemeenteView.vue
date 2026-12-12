@@ -20,7 +20,7 @@ const toegankelijkhedenStore = useToegankelijkhedenStore();
 const totaal = computed<number>(() =>
   toegankelijkhedenStore.isDataForVerkiezing(props.informatie?.verkiezing)
     ? toegankelijkhedenStore.getStemlokalen(props.informatie?.gemeente)
-    : 0,
+    : 0
 );
 
 const toegankelijkheden = computed<ToegankelijkheidType>(() =>
@@ -63,9 +63,9 @@ const legendaText = {
 } as LegendaTextType;
 </script>
 
-<template v-if="toegankelijkheden !== undefined">
+<template>
   <Download
-    v-if="!toegankelijkhedenStore.isDoetNietMee(props.informatie?.gemeente)"
+    v-if="toegankelijkheden !== undefined && !!toegankelijkheden['lb']"
     :bestandsnaam="csvBestandsnaam"
     :hoofdregel="hoofdRegelToegankelijkheidCsv"
     :regelData="() => maakToegankelijkhedenData(toegankelijkheden)" />
@@ -77,39 +77,38 @@ const legendaText = {
       {{ gem[1] }}
     </option>
   </select>
-  <div v-if="toegankelijkhedenStore.isDoetNietMee(props.informatie?.gemeente)"
-     class="doet-niet-mee">
-  <p>In {{ toegankelijkhedenStore.getGemeenteName(props.informatie?.gemeente) }} zijn deze ronde geen verkiezingen.</p>
+<template v-if="toegankelijkheden !== undefined && !!toegankelijkheden['lb']">
+  <div v-if="!grafiek"
+    class="totaal-tekst">Aantal stemlokalen: {{ totaal }}</div>
+  <ToegankelijkheidsTable
+    :totaal="totaal"
+    groep="stemlokalen"
+    :toegankelijkheden="toegankelijkheden"
+    :visualisatie="props.informatie.visualisatie">
+    <tr v-if="grafiek">
+      <td>Aantal stemlokalen</td>
+      <td v-if="grafiek"
+        class="row">
+        <div class="cell yes" style="width: 100%">{{ totaal }}</div>
+      </td>
+    </tr>
+  </ToegankelijkheidsTable>
+  <div v-if="toegankelijkhedenStore.isNietDeelnemendeGemeente(toegankelijkhedenStore.getGemeenteName(props.informatie?.gemeente))"
+    class="nietzelf">
+    <sup>1</sup> Deze gemeente heeft niet zelf de gegevens aangeleverd.
   </div>
-  <template v-else>
-    <div v-if="!grafiek"
-      class="totaal-tekst">Aantal stemlokalen: {{ totaal }}</div>
-    <ToegankelijkheidsTable
-      :totaal="totaal"
-      groep="stemlokalen"
-      :toegankelijkheden="toegankelijkheden"
-      :visualisatie="props.informatie.visualisatie">
-      <tr v-if="grafiek">
-        <td>Aantal stemlokalen</td>
-        <td v-if="grafiek"
-          class="row">
-          <div class="cell yes" style="width: 100%">{{ totaal }}</div>
-        </td>
-      </tr>
-    </ToegankelijkheidsTable>
-    <div v-if="toegankelijkhedenStore.isNietDeelnemendeGemeente(toegankelijkhedenStore.getGemeenteName(props.informatie?.gemeente))"
-      class="nietzelf">
-      <sup>1</sup> Deze gemeente heeft niet zelf de gegevens aangeleverd.
-    </div>
-  </template>
   <Legenda v-if="grafiek"
-    :legendaText="legendaText" />
+  :legendaText="legendaText" />
+</template>
+<template v-else >
+  <div v-if="toegankelijkhedenStore.isDoetNietMee(props.informatie?.gemeente)" class="doet-niet-mee">
+    <p>In {{ toegankelijkhedenStore.getGemeenteName(props.informatie?.gemeente) }} zijn deze ronde geen verkiezingen.</p>
+  </div>
+  <div v-else class="no-data">Er is zijn nog geen gegevens bekend.</div>
+</template>
 </template>
 
 <style scoped>
-.doet-niet-mee {
-  padding: 0 10px;
-}
 .select {
   z-index: 10000;
   margin:10px;

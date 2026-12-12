@@ -87,6 +87,7 @@ const legendaText = {
       {{ TOEGANKELIJKHEDEN[row] }}
     </option>
   </select>
+  <template v-if="toegankelijkhedenStore.getGemeenteName(nationaal[0])">
   <div class="tabel-tg">
   <Download
     :bestandsnaam="csvBestandsnaam"
@@ -100,7 +101,7 @@ const legendaText = {
           :id="nationaal[0]"
           :tid="props.informatie.toegankelijkheid"
           groep="stemlokalen"
-          :toegankelijkheden="nationaal[2]">
+          :toegankelijkheden="nationaal?.[2]??{}">
           {{ toegankelijkhedenStore.getGemeenteName(nationaal[0]) }}
         </ToegankelijkheidRegelTabel>
         <ToegankelijkheidRegelTabel
@@ -117,9 +118,9 @@ const legendaText = {
          <ToegankelijkheidRegel
           :toegankelijkheid="toegankelijkheidText"
           :tid="props.informatie.toegankelijkheid"
-          :totaal="nationaal[1]"
+          :totaal="typeof nationaal[1] === 'number' ? nationaal[1] : 0"
           groep="stemlokalen"
-          :toegankelijkheden="nationaal[2]">Alle stemlokalen</ToegankelijkheidRegel>
+          :toegankelijkheden="nationaal?.[2] ?? {}">Alle stemlokalen</ToegankelijkheidRegel>
         <ToegankelijkheidRegel
           v-for="gem in gemeenten"
           :id="idGem(gem[0])"
@@ -142,6 +143,8 @@ const legendaText = {
   <Legenda v-if="props.informatie.visualisatie == Visualisatie.GRAFIEK"
     :legendaText="legendaText" />
   </div>
+  </template>
+  <div v-else class="no-data">Er is zijn nog geen gegevens bekend.</div>
 </template>
 
 <style scoped>

@@ -2,7 +2,7 @@ export const PAGINA_IDS = ["eml", "gemeente", "kaart", "start", "tg", "voortgang
 
 export type PaginaID = (typeof PAGINA_IDS)[number];
 
-export const VERKIEZING_IDS = ["ep2024", "tk2025", "gr2026"] as const;
+export const VERKIEZING_IDS = ["ep2024", "tk2025", "gr2026", "ps2027"] as const;
 
 export type VerkiezingID = (typeof VERKIEZING_IDS)[number];
 
@@ -13,7 +13,6 @@ export type VerkiezingType = {
 };
 
 export const VERKIEZINGEN: Record<VerkiezingID, VerkiezingType> = {
-  //TK2023: "Tweede Kamer 2023",
   ep2024: {
     naam: "Europees Parlement 2024",
     datum: new Date(2024, 4, 6),
@@ -28,7 +27,22 @@ export const VERKIEZINGEN: Record<VerkiezingID, VerkiezingType> = {
     naam: "Gemeenteraad 2026",
     datum: new Date(2026, 2, 18),
     aantalGemeenten: 340,
+  },
+  ps2027: {
+    naam: "Provinciale Staten 2027",
+    datum: new Date(2027, 2, 17),
+    aantalGemeenten: 344,
   }
+};
+
+export const GEMEENTE_GEO_YEARS = ["2026", "2027"] as const;
+export type GemeenteGeoYearType = (typeof GEMEENTE_GEO_YEARS)[number];
+
+export const GEMEENTEN_GEOMETRY: Record<VerkiezingID, GemeenteGeoYearType> = {
+  ep2024: "2026",
+  tk2025: "2026",
+  gr2026: "2026",
+  ps2027: "2027",
 };
 
 export const TOEGANKELIJKHEDEN_IDS = [
@@ -109,7 +123,7 @@ export type ToegankelijkheidDataType = {
 export type ToegankelijkheidDataTypeKey = keyof ToegankelijkheidDataType;
 
 export type ToegankelijkheidType = { [tg:string]: ToegankelijkheidDataType };
-export type ToegankelijkheidAreaType = [string, number, ToegankelijkheidType];
+export type ToegankelijkheidAreaType = [string, number | string, ToegankelijkheidType?];
 
 export type GemeenteDataType = {
   [gmcode: string]: ToegankelijkheidAreaType;

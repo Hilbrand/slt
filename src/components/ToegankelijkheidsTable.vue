@@ -21,10 +21,9 @@ function cat(key: ToegankelijkhedenID) {
 </script>
 
 <template>
-  <table class="grid">
+  <table v-if="hasData()" class="grid">
     <tbody>
       <slot />
-      <template v-if="hasData()">
         <template v-if="props.visualisatie == Visualisatie.TABEL">
           <ToegankelijkheidTabelHoofd naam="Toegankelijkheid" />
           <ToegankelijkheidRegelTabel
@@ -47,8 +46,6 @@ function cat(key: ToegankelijkhedenID) {
           :visualisatie="props.visualisatie"
           >{{ cat(row) }}</ToegankelijkheidRegel>
         </template>
-      </template>
-      <tr v-else><td></td><td>Er is zijn nog geen gegevens bekend</td></tr>
     </tbody>
   </table>
 </template>

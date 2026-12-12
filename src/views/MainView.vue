@@ -12,14 +12,15 @@ import Kaart from "./KaartView.vue";
 import Start from "./StartView.vue";
 import Toegankelijkheden from "./ToegankelijkhedenView.vue";
 import Voortgang from "./VoortgangView.vue";
+import { useGemeentenStore } from "@/stores/gemeentenStore.ts";
 
 const route = useRoute();
 const router = useRouter();
 
 const informatie = ref<InformatieType>({} as InformatieType);
 
+const gemeentenStore = useGemeentenStore();
 const toegankelijkhedenStore = useToegankelijkhedenStore();
-const emlMismatchesStore = useEmlMismatchesStore();
 const visualisatie = ref(Visualisatie.GRAFIEK);
 
 watch(
@@ -49,7 +50,7 @@ const titel = computed<string>(() => {
     case "kaart":
       return "Op de kaart";
     case "gemeente":
-      return toegankelijkhedenStore.getGemeenteName(informatie.value?.gemeente);
+      return gemeentenStore.getGemeente(informatie.value?.gemeente, informatie.value?.verkiezing);
     case "voortgang":
       return "Aanlevervoortgang";
     case "tg":
@@ -73,7 +74,7 @@ async function update(informatie: InformatieType) {
     !toegankelijkhedenStore.isDataForVerkiezing(informatie.verkiezing)
   ) {
     await toegankelijkhedenStore.loadData(informatie.verkiezing);
-    await emlMismatchesStore.loadData(informatie.verkiezing);
+    // await emlMismatchesStore.loadData(informatie.verkiezing);
   }
 }
 function veranderVisualisatie(event: Event) {

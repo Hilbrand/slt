@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { GeoJSON } from "ol/format";
+import { GEMEENTEN_GEOMETRY, type VerkiezingID } from "@/ts/types";
 
 type DataMap = { [key: string]: string };
 
@@ -25,7 +26,9 @@ export const useGemeentenStore = defineStore("gemeenten", {
   },
 
   getters: {
-    getGemeente: (state) => (key: string | undefined) =>
-      key == undefined ? "" : state.dataMap[key],
+    getGemeente: (state) => (key: string | undefined, verkiezing: VerkiezingID | undefined) =>
+      key === undefined || verkiezing === undefined
+        ? ""
+        : GEMEENTEN_GEOMETRY[verkiezing] === '2027' && key === '1696' ? state.dataMap['0402'] : state.dataMap[key],
   },
 });

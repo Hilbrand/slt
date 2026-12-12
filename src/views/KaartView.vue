@@ -11,6 +11,7 @@ import {
 } from "@/ts/kaartlagen";
 import { jsonToNavigatie } from "@/ts/navigatie";
 import {
+  DEFAULT_VERKIEZING,
   TOEGANKELIJKHEDEN,
   TOEGANKELIJKHEDEN_IDS,
   type GemeenteDataType,
@@ -18,6 +19,7 @@ import {
   type LegendaTextType,
   type ToegankelijkhedenID,
   type ToegankelijkheidDataTypeKey,
+  type VerkiezingID,
 } from "@/ts/types";
 import Legenda from "@/components/LegendaComponent.vue";
 import { useGemeentenStore } from "@/stores/gemeentenStore";
@@ -32,6 +34,7 @@ const gemeentenStore = useGemeentenStore();
 const toegankelijkhedenStore = useToegankelijkhedenStore();
 const allData = ref<GemeenteDataType>({});
 
+const verkiezing = ref<VerkiezingID>(DEFAULT_VERKIEZING);
 const toegankelijkheid = ref<ToegankelijkhedenID>("lb");
 const toegankelijkheidText = computed<string>(() =>
   props.informatie?.toegankelijkheid && TOEGANKELIJKHEDEN[props.informatie?.toegankelijkheid] || "",
@@ -62,6 +65,7 @@ watch(
 watch(
   () => props.informatie,
   () => {
+    verkiezing.value = props.informatie?.verkiezing || DEFAULT_VERKIEZING;
     toegankelijkheid.value = props.informatie?.toegankelijkheid || "";
     percentage.value = props.informatie?.percentage || 1;
     gemeente.value = props.informatie?.gemeente || "";
@@ -98,7 +102,7 @@ function addLayer() {
   if (!toegankelijkheid.value) {
     return;
   }
-  const tgStyle = createGemeenteStyleFunction(allData, toegankelijkheid, percentage);
+  const tgStyle = createGemeenteStyleFunction(allData, verkiezing, toegankelijkheid, percentage);
   kaartlaag = maakGeoJsonKaartlaag("gemeenten.geojson", tgStyle);
   if (kaart.value) {
     kaart.value.addLayer(kaartlaag);
@@ -169,22 +173,22 @@ function gegevensBeschikbaar(): boolean {
       && data
       && data[featureGemeente.value]
       && data[featureGemeente.value][2]
-      && data[featureGemeente.value][2][toegankelijkheid.value] && true || false;
+      && data[featureGemeente.value][2]?.[toegankelijkheid.value] && true || false;
 }
 
 function aanwezig(state: ToegankelijkheidDataTypeKey): number {
   if (gegevensBeschikbaar()) {
-    return allData.value[featureGemeente.value][2][toegankelijkheid.value][state] || 0;
+    return allData.value[featureGemeente.value][2]?.[toegankelijkheid.value][state] || 0;
   }
   return 0;
 }
 
 function totalGem(): number {
-  if (gegevensBeschikbaar()) {
-    return allData.value[featureGemeente.value][1] || 0;
-  }
-  return 0;
+    return (gegevensBeschikbaar() && typeof allData.value[featureGemeente.value][1] === 'number'
+      ? allData.value[featureGemeente.value][1] 
+      : 0) as number;
 }
+
 const legendaText = {
   ja: "Gemeente waar de toegankelijkheid in minimaal het percentage stemlokalen aanwezig is",
   nee: "Gemeenten waar in geen enkel stemlokaal de toegankelijkheid aanwezig is",
@@ -237,8 +241,8 @@ const legendaText = {
             <div class="hover-table-last">{{ totalGem() }}</div>
           </div>
         </template>
-        <div v-else-if="toegankelijkhedenStore.isDoetNietMee(featureGemeente)">In {{ gemeentenStore.getGemeente(featureGemeente) }} zijn deze ronde geen verkiezingen.</div>
-        <div v-else>Voor {{ gemeentenStore.getGemeente(featureGemeente) }} zijn nog geen gegevens beschikbaar.</div>
+        <div v-else-if="toegankelijkhedenStore.isDoetNietMee(featureGemeente)">In {{ gemeentenStore.getGemeente(featureGemeente, props.informatie.verkiezing) }} zijn deze ronde geen verkiezingen.</div>
+        <div v-else>Voor {{ gemeentenStore.getGemeente(featureGemeente, props.informatie.verkiezing) }} zijn nog geen gegevens beschikbaar.</div>
       </div>
       <div class="kaart-hint" v-if="!grootScherm">Gebruik 2 vingers om de kaart te verplaatsen.</div>
     </div>
@@ -285,7 +289,7 @@ const legendaText = {
 #hover {
   position: absolute;
   display: inline-block;
-  height: 220px;
+  height: 230px;
   width: 200px;
   z-index: 100;
   background-color: var(--color-popup);
