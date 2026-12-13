@@ -13,9 +13,9 @@ const props = defineProps<{
 const thema = ref(false);
 
 function navigateTo(page: PaginaID) {
-  const copy = props.informatie;
-  copy.pagina = page;
-  router.push({ query: jsonToNavigatie(copy) });
+  const copy = jsonToNavigatie(props.informatie);
+  copy.page = page;
+  router.push({ query: copy });
 }
 
 function selected(page: PaginaID) {
@@ -65,6 +65,11 @@ onMounted(() => {
       :class="selected('eml')"
       title="Pagina met locatiegegevens van WaarIsMijnStemlokaal vergeleken met verkiezingsuitslagen gegevens"
     >EML</a> -->
+    <a
+      @click="navigateTo('over')"
+      :class="selected('over')"
+      title="Informatie over deze website"
+    >Over</a>
     <a
       @click="navigateTo('voortgang')"
       :class="selected('voortgang')"

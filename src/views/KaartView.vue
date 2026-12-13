@@ -281,7 +281,7 @@ const legendaText = {
 
 #map {
   position: relative;
-  height: calc(100dvh - 260px);
+  height: calc(100dvh - 160px);
   margin: 0;
   padding: 0;
 }

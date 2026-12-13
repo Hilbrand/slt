@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { useEmlMismatchesStore } from "@/stores/emlMismatchesStore";
 import { useToegankelijkhedenStore } from "@/stores/toegankelijkhedenStore";
 import { jsonToNavigatie, navigatieToJson } from "@/ts/navigatie";
-import { TOEGANKELIJKHEDEN, VERKIEZING_IDS, VERKIEZINGEN, Visualisatie, type InformatieType, type VerkiezingID } from "@/ts/types";
+import { TOEGANKELIJKHEDEN, VERKIEZING_IDS, VERKIEZINGEN, Visualisatie, type InformatieType, type PaginaID, type VerkiezingID } from "@/ts/types";
 import Navigation from "@/components/NavigationComponent.vue";
 import Eml from "./EmlView.vue";
 import Gemeente from "./GemeenteView.vue";
 import Kaart from "./KaartView.vue";
+import Over from "./OverView.vue";
 import Start from "./StartView.vue";
 import Toegankelijkheden from "./ToegankelijkhedenView.vue";
 import Voortgang from "./VoortgangView.vue";
@@ -55,6 +55,8 @@ const titel = computed<string>(() => {
       return "Aanlevervoortgang";
     case "tg":
       return TOEGANKELIJKHEDEN[informatie.value.toegankelijkheid];
+    case "over":
+      return "Over deze website"
     default:
       return "Stemlokaaltoegankelijkheid";
   }
@@ -87,6 +89,12 @@ function nietZelf() {
   return informatie.value?.pagina == 'gemeente'
       && toegankelijkhedenStore.isNietDeelnemendeGemeente(toegankelijkhedenStore.getGemeenteName(informatie.value?.gemeente)) ? '1': '';
 }
+
+const overUrl = computed<string>(() => {
+ const copy = jsonToNavigatie(informatie.value);
+  copy.page = 'over';
+  return router.resolve({ query: copy}).fullPath;
+});
 </script>
 
 <template>
@@ -125,28 +133,18 @@ function nietZelf() {
     <Eml v-else-if="informatie.pagina == 'eml'" :informatie="informatie" />
     <Voortgang v-else-if="informatie.pagina == 'voortgang'" :informatie="informatie" />
     <Toegankelijkheden v-else-if="informatie.pagina == 'tg'" :informatie="informatie" />
+    <Over v-else-if="informatie.pagina == 'over'" />
     <Start v-else :informatie="informatie" />
   </main>
-  <footer class="footer">
-    <p>
-      De informatie op deze pagina is gebaseerd met de gegevens die beschikaar zijn op de website
-      <a href="https://WaarIsMijnStemlokaal.nl" target="_blank"
-        >https://WaarIsMijnStemlokaal.nl</a
-      >. De gegevens zijn gebaseerd op het bestand met id:
-      <code>{{ toegankelijkhedenStore.getResourceId() }}</code>.
-    </p>
-    <details>
-      <summary>Uitleg Niet verplichte toegankelijkheden</summary>
-      <p><b>Niet verplichte toegankelijkheden</b> is de som van alle toegankelijkheden behalve de verplichte
-         'Toegankelijk voor mensen met een lichamelijke beperking'.
-         In dit cijfer wordt de aanwezigheid van een toilet meegenomen en
-         voor Gebarentolk wordt op locatie of op afstand meegenomen als aanwezig.
-      </p>
-    </details>
-    <p>
-      Meer informatie over dit project is te vinden op <a href="https://github.com/hilbrand/slt" target="_blank"
-      >https://github.com/hilbrand/slt</a>.
-    </p>
+  <footer v-if="informatie.pagina != 'over'" class="footer">
+  <p>
+    De informatie op deze webiste afkomstig van de gegevens van
+    <a href="https://WaarIsMijnStemlokaal.nl" target="_blank"
+    >https://WaarIsMijnStemlokaal.nl</a>. 
+    De gegevens van de {{ VERKIEZINGEN[informatie.verkiezing].naam }} verkiezingen zijn gebaseerd op het bestand met id:
+    <code>{{ toegankelijkhedenStore.getResourceId() }}</code>.
+    Voor meer informatie zie <a :href="overUrl">Over</a>.
+  </p>
   </footer>
 </template>
 
