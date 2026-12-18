@@ -31,7 +31,6 @@ async function tekenGrafiek(): Promise<void> {
     nietIngelezen = false;
   }
   if (!nietIngelezen && ggGrafiek.value !== null && gegevens.value?.length > 0) {
-    console.log("ggGrafiek.value:", ggGrafiek.value)
     maakGrafiek(ingelezenVerkiezing.value, gegevens.value, ggGrafiek.value, window.innerWidth);
   }
 }

@@ -322,14 +322,21 @@ def schrijf_voortgang(verkiezing, data):
   #    .stdout.strip()
   datum = date.today().strftime('%d-%m-%Y')
 
-  with open(bestand, "r", encoding="utf-8") as f:
-      regels = f.readlines()
+  if os.path.exists(bestand):
+    with open(bestand, "r", encoding="utf-8") as f:
+        regels = f.readlines()
+  else:
+    regels = []
   nieuwe_regel = f"{datum},{str(len(data))}\n"
 
-  laatste_regel = regels[-1].rstrip("\r\n")
-  if laatste_regel.startswith(f"{datum}"):
-    regels[-1] = nieuwe_regel
+  if regels:
+    laatste_regel = regels[-1].rstrip("\r\n")
+    if laatste_regel.startswith(f"{datum}"):
+      regels[-1] = nieuwe_regel
+    else:
+      regels.append(nieuwe_regel)
   else:
+    regels.append("datum,aantal\n")
     regels.append(nieuwe_regel)
 
   with open(bestand, "w", encoding="utf-8") as f:
